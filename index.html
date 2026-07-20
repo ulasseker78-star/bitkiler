@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Bitki Laboratuvarı - Eğitici Bilim Oyunu</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Kalam:wght@400;700&display=swap&subset=latin-ext" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #2c3e50;
+            font-family: 'Nunito', 'Kalam', 'Comic Sans MS', 'Segoe UI', sans-serif;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1024px;
+            max-height: 576px;
+            background-color: #f5f6fa;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+        }
+
+        /* Mobil uyumluluk */
+        @media (max-width: 768px) {
+            #game-container {
+                aspect-ratio: auto;
+                max-height: 100vh;
+                border-radius: 0;
+            }
+
+            .carousel-card {
+                width: 92vw !important;
+                min-height: auto !important;
+                padding: 14px 18px !important;
+            }
+
+            .card-main-content {
+                flex-direction: column !important;
+                gap: 12px !important;
+            }
+
+            .card-plant-visual {
+                min-width: auto !important;
+            }
+
+            .plant-viewport {
+                width: 140px !important;
+                height: 140px !important;
+            }
+
+            .pill-options-horizontal {
+                grid-template-columns: 1fr 1fr !important;
+                gap: 8px !important;
+                max-width: 100% !important;
+            }
+
+            .pill-opt-btn {
+                min-height: 44px !important;
+                padding: 10px 8px !important;
+                font-size: 13px !important;
+            }
+
+            #plant-sidebar {
+                left: 4px !important;
+                top: 70px !important;
+                padding: 8px 6px !important;
+                gap: 6px !important;
+            }
+
+            .sidebar-thumb {
+                width: 44px !important;
+                height: 44px !important;
+            }
+
+            .sidebar-thumb::after {
+                display: none !important;
+            }
+
+            #hud-panel {
+                padding: 6px 10px !important;
+                left: 6px !important;
+                right: 6px !important;
+                top: 4px !important;
+            }
+
+            .hud-item {
+                font-size: 14px !important;
+            }
+
+            .hud-stars-container {
+                font-size: 16px !important;
+            }
+
+            .card-experiment-title {
+                font-size: 16px !important;
+                padding: 4px 16px !important;
+            }
+
+            .plant-name-label {
+                font-size: 18px !important;
+            }
+
+            .selector-label {
+                font-size: 16px !important;
+            }
+
+            .title {
+                font-size: 24px !important;
+            }
+
+            .intro-instructions {
+                padding: 12px 18px !important;
+                font-size: 13px !important;
+                max-height: 280px !important;
+            }
+
+            .static-robot-frame {
+                display: none !important;
+            }
+
+            #carousel-container {
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+                height: auto !important;
+                min-height: 400px;
+            }
+
+            .card-action-btn {
+                padding: 12px 24px !important;
+                font-size: 14px !important;
+            }
+
+            .report-box {
+                width: 95% !important;
+                padding: 16px !important;
+            }
+
+            .report-content-card {
+                font-size: 14px !important;
+            }
+
+            .summary-card {
+                padding: 16px 20px !important;
+                width: 95% !important;
+            }
+
+            .comparison-table {
+                font-size: 11px !important;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 6px 4px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .carousel-card {
+                width: 95vw !important;
+                padding: 12px 14px !important;
+            }
+
+            .plant-viewport {
+                width: 110px !important;
+                height: 110px !important;
+            }
+
+            .pill-opt-btn {
+                font-size: 12px !important;
+                min-height: 40px !important;
+            }
+
+            .hud-item {
+                font-size: 12px !important;
+            }
+
+            .attempt-dot {
+                width: 14px !important;
+                height: 14px !important;
+            }
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #e8f5e9;
+            background-image: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 5;
+        }
+
+        .screen-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 15px 40px;
+        }
+
+        .title {
+            font-size: 34px;
+            color: #2e7d32;
+            text-shadow: 2px 2px 0px #fff, 3px 3px 0px rgba(0,0,0,0.1);
+            margin: 0 0 2px 0;
+            font-weight: 700;
+        }
+
+        .intro-instructions {
+            background: rgba(255, 255, 255, 0.98);
+            border: 3px solid #81c784;
+            border-radius: 20px;
+            padding: 20px 35px;
+            width: 100%;
+            max-width: 920px;
+            max-height: 340px; 
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #37474f;
+            margin-bottom: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            text-align: left;
+            position: relative;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch; 
+            scrollbar-width: thin;
+            scrollbar-color: #81c784 #e8f5e9;
+        }
+
+        .intro-instructions::-webkit-scrollbar {
+            width: 14px;
+        }
+
+        .intro-instructions::-webkit-scrollbar-track {
+            background: #e8f5e9;
+            border-radius: 10px;
+            border: 2px solid #c8e6c9;
+        }
+
+        .intro-instructions::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #81c784 0%, #4caf50 100%);
+            border-radius: 10px;
+            border: 3px solid #e8f5e9;
+            box-shadow: inset 0 0 4px rgba(0,0,0,0.1);
+            transition: background 0.3s ease-out;
+        }
+
+        .intro-instructions::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #66bb6a 0%, #43a047 100%);
+        }
+
+        .intro-instructions::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        .intro-instructions strong { color: #2e7d32; }
+        
+        #btn-start-game {
+            background: #00d2d3;
+            color: white;
+            border: none;
+            padding: 14px 45px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #01a3a4;
+            margin-top: 15px;
+            position: relative;
+            top: -10px;
+            transition: transform 0.2s, background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+        #btn-start-game:hover { background: #01a3a4; transform: scale(1.05); }
+        #btn-start-game:active { transform: translateY(3px) scale(1.02); box-shadow: 0 1px 0 #01a3a4; }
+
+        .btn {
+            color: white;
+            border: none;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+        .btn:disabled { background: #95a5a6; box-shadow: 0 4px 0 #7f8c8d; cursor: not-allowed; transform: none; opacity: 0.6; }
+        .btn-orange { background: #ff9800; box-shadow: 0 4px 0 #ef6c00; padding: 12px 36px; font-size: 16px; }
+        .btn-orange:active { transform: translateY(3px); box-shadow: 0 1px 0 #ef6c00; }
+        .btn-green { background: #4caf50; box-shadow: 0 4px 0 #2e7d32; padding: 12px 36px; font-size: 16px; }
+        .btn-green:active { transform: translateY(3px); box-shadow: 0 1px 0 #2e7d32; }
+
+        /*=========================================
+        HUD LAYOUT
+        =========================================*/
+        #hud-panel {
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 8px 16px;
+            border: 2px solid rgba(129, 199, 132, 0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        
+        .hud-left-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            pointer-events: auto;
+        }
+        
+        .hud-right-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            pointer-events: auto;
+        }
+        
+        .hud-item {
+            background: transparent;
+            padding: 0;
+            font-weight: 700;
+            font-size: 18px;
+            color: #2e7d32;
+            text-shadow: 1.5px 1px 0px white, -1.5px -1px 0px white, 1.5px -1px 0px white, -1.5px 1px 0px white;
+            display: flex;
+            align-items: center;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); text-shadow: 1.5px 1px 0px white, -1.5px -1px 0px white; }
+            50% { transform: scale(1.08); text-shadow: 2px 2px 0px white, -2px -2px 0px white; }
+        }
+        
+        .hud-stars-container {
+            font-size: 22px;
+            letter-spacing: 2px;
+            color: #000000;
+            font-weight: 700;
+            text-shadow: 1px 1px 0px white, -1px -1px 0px white;
+        }
+
+        .attempt-dot {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #78909c;
+            transition: all 0.3s ease;
+        }
+        .attempt-dot.clean { background: #e0e0e0; border-color: #bdbdbd; }
+        .attempt-dot.current { background: #ff9800; border-color: #ef6c00; box-shadow: 0 0 6px rgba(255,152,0,0.5); }
+        .attempt-dot.used { background: #e53935; border-color: #c62828; }
+
+        #controls-zone {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            text-align: center;
+            display: none !important; 
+        }
+
+        /*=========================================
+        EXPERIMENT ZONE
+        =========================================*/
+        #experiment-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100%;
+            padding-top: 45px;
+            position: relative;
+        }
+
+        /*=========================================
+        SOL TARAF - BITKI THUMBNAIL LISTESI
+        =========================================*/
+        #plant-sidebar {
+            position: absolute;
+            left: 18px;
+            top: 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(6px);
+            border-radius: 18px;
+            padding: 14px 10px;
+            border: 2px solid rgba(129, 199, 132, 0.35);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-thumb {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid #cfd8dc;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            background-color: white;
+        }
+
+        .sidebar-thumb.inactive {
+            filter: grayscale(100%) brightness(0.7);
+            opacity: 0.6;
+            transform: scale(0.9);
+        }
+
+        .sidebar-thumb.active {
+            border-color: #4caf50;
+            box-shadow: 0 0 16px rgba(76, 175, 80, 0.5), 0 0 4px rgba(76, 175, 80, 0.3);
+            transform: scale(1.15);
+            animation: thumbPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes thumbPulse {
+            0%, 100% { box-shadow: 0 0 16px rgba(76, 175, 80, 0.5), 0 0 4px rgba(76, 175, 80, 0.3); }
+            50% { box-shadow: 0 0 24px rgba(76, 175, 80, 0.7), 0 0 8px rgba(76, 175, 80, 0.5); }
+        }
+
+        .sidebar-thumb.completed {
+            border-color: #4caf50;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+        }
+
+        .sidebar-thumb::after {
+            content: attr(data-name);
+            position: absolute;
+            left: 64px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            text-shadow: 1px 1px 0 white, -1px -1px 0 white;
+        }
+
+        .sidebar-thumb.active::after,
+        .sidebar-thumb:hover::after {
+            opacity: 1;
+        }
+
+        /*=========================================
+        3D CAROUSEL CONTAINER (PADDING-TOP: 45px)
+        =========================================*/
+        #carousel-container {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; 
+            perspective: 1600px; 
+            padding-left: 80px;
+            padding-right: 20px;
+            padding-top: 45px; 
+        }
+
+        .carousel-card {
+            position: absolute;
+            width: 720px;
+            height: 360px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 3px solid #81c784;
+            border-radius: 24px;
+            padding: 14px 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 
+                0 8px 25px rgba(0,0,0,0.06),
+                0 20px 50px rgba(0,0,0,0.04);
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), 
+                        opacity 0.6s ease-out, 
+                        box-shadow 0.4s ease,
+                        filter 0.5s ease-out;
+            backface-visibility: hidden;
+        }
+
+        /* HOVER DURUMU SADECE ÖNE ÇIKMA */
+        .carousel-card.active:hover {
+            transform: translateZ(40px) translateY(0px) scale(1.01) !important; 
+            box-shadow: 
+                0 25px 55px rgba(0,0,0,0.16),
+                0 40px 90px rgba(0,0,0,0.1);
+        }
+
+        @keyframes plantBreathe {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.02) rotate(0.5deg); }
+        }
+
+        .plant-sprite {
+            animation: plantBreathe 4s ease-in-out infinite;
+        }
+
+        @keyframes plantDance {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-3deg); }
+            50% { transform: scale(1.15) rotate(3deg); }
+            75% { transform: scale(1.1) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .plant-sprite.dancing {
+            animation: plantDance 0.8s ease-in-out;
+        }
+
+        /*=========================================
+        KARTLARIN ALTTA VE 15px SAĞA DOĞRU BASAMAKLI MATRİSİ
+        =========================================*/
+        .carousel-card.active {
+            transform: translateZ(0px) translateY(0px) translateX(0px) scale(1);
+            opacity: 1;
+            z-index: 40;
+            filter: blur(0px);
+            pointer-events: auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .carousel-card.pos-0 {
+            z-index: 40;
+            animation: cardEnter 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes cardEnter {
+            0% { transform: translateZ(-200px) translateY(30px) translateX(15px) scale(0.9); opacity: 0; }
+            100% { transform: translateZ(0px) translateY(0px) translateX(0px) scale(1); opacity: 1; }
+        }
+
+        /* 1. SEVİYE ALTTAKİ KART */
+        .carousel-card.pos-1, 
+        .carousel-card:not(.active) {
+            transform: translateZ(-90px) translateY(32px) translateX(15px) scale(0.94);
+            opacity: 0.88;
+            z-index: 30;
+            filter: blur(0.5px);
+            pointer-events: none;
+        }
+
+        /* 2. SEVİYE ALTTAKİ KART */
+        .carousel-card.pos-2 {
+            transform: translateZ(-180px) translateY(64px) translateX(30px) scale(0.88);
+            opacity: 0.55;
+            z-index: 20;
+            filter: blur(1.5px);
+            pointer-events: none;
+        }
+
+        /* 3. SEVİYE EN ALTTAKİ KART */
+        .carousel-card.pos-3 {
+            transform: translateZ(-270px) translateY(96px) translateX(45px) scale(0.82);
+            opacity: 0.25;
+            z-index: 10;
+            filter: blur(2.5px);
+            pointer-events: none;
+        }
+
+        /* DOĞRU CEVAPTA SOLA DOĞRU AKICI KAYMA VE KÜÇÜLME */
+        .carousel-card.exit-left {
+            animation: exitToLeftAndScale 0.6s cubic-bezier(0.4, 0, 1, 1) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes exitToLeftAndScale {
+            0% { transform: translateZ(0px) translateY(0px) scale(1) translateX(0px); opacity: 1; }
+            30% { transform: translateZ(15px) translateY(0px) scale(0.94) translateX(-45px); opacity: 0.9; }
+            100% { transform: translateZ(-150px) translateY(15px) scale(0.55) translateX(-720px); opacity: 0; }
+        }
+
+        /* Kart ici deney basligi */
+        .card-experiment-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2e7d32;
+            background: #e8f5e9;
+            padding: 4px 20px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            border: 2px solid #81c784;
+        }
+
+        .card-main-content {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            width: 100%;
+            gap: 18px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .card-plant-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .plant-viewport {
+            width: 180px; 
+            height: 180px; 
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .img-asset-layer {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: bottom center;
+            width: 100%;
+            height: 100%;
+            bottom: 0;
+            left: 0;
+        }
+
+        .plant-sprite { z-index: 1; transition: background-image 0.2s ease-in-out; }
+
+        .plant-name-label {
+            font-size: 22px;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .card-options-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .selector-label { 
+            font-size: 20px; 
+            font-weight: 700; 
+            color: #78909c; 
+            text-align: center; 
+            min-height: 26px; 
+            margin-bottom: 2px;
+        }
+
+        /* YATAY TEK SIRA BUTONLAR */
+        .pill-options-horizontal {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+            max-width: 340px;
+        }
+        
+        .pill-opt-btn { 
+            background: #ffebee; 
+            border: 2px solid #ef9a9a; 
+            color: #b71c1c; 
+            padding: 12px 12px; 
+            font-size: 15px; 
+            font-weight: 700; 
+            border-radius: 14px; 
+            cursor: pointer; 
+            text-align: center; 
+            text-transform: none; 
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            transform: translateY(12px) scale(0.95);
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            width: 100%;
+            letter-spacing: 0.3px;
+        }
+        .pill-opt-btn.revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .pill-opt-btn::first-letter { text-transform: uppercase; }
+        .pill-opt-btn:hover { 
+            background: #ffcdd2; 
+            border-color: #ef5350; 
+            color: #c62828; 
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 6px 16px rgba(198, 40, 40, 0.15);
+        }
+        .pill-opt-btn.selected { 
+            background: #e53935; 
+            border-color: #c62828; 
+            color: white; 
+            box-shadow: 0 3px 8px rgba(198,40,40,0.25); 
+            transform: translateY(-2px) scale(1.02);
+        }
+        
+        .pill-opt-btn.eliminated {
+            background: #e0e0e0 !important;
+            border-color: #bdbdbd !important;
+            color: #9e9e9e !important;
+            text-decoration: line-through;
+            opacity: 0.5 !important;
+            transform: translateY(0) scale(1) !important;
+            pointer-events: none;
+        }
+        .pill-opt-btn:disabled:not(.eliminated) { 
+            opacity: 0.25 !important; 
+            cursor: not-allowed; 
+            pointer-events: none; 
+        }
+
+        .card-action-btn {
+            margin-top: -2px;
+            width: 100%;
+            max-width: 280px;
+            padding: 14px 32px;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card-action-btn:not(:disabled):hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .card-action-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            box-shadow: 0 4px 0 #7f8c8d;
+        }
+
+        /*=========================================
+        DOGRU/YANLIS BILDIRIM METNI
+        =========================================*/
+        .feedback-toast {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            z-index: 150;
+            pointer-events: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            animation: toastPop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .feedback-toast.correct {
+            background: #4caf50;
+            border: 3px solid #2e7d32;
+        }
+
+        .feedback-toast.wrong {
+            background: #e53935;
+            border: 3px solid #c62828;
+        }
+
+        @keyframes toastPop {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+            40% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            70% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+        }
+
+        .success-badge-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4caf50;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 10;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .confetti-particle {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999; 
+            animation: fallAnimation var(--fall-duration) linear forwards;
+        }
+        @keyframes fallAnimation {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(320px) rotate(360deg); opacity: 0; }
+        }
+
+        .static-robot-frame {
+            position: absolute;
+            left: -85px;
+            bottom: 20px;
+            width: 75px;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: robotFloat 3s ease-in-out infinite;
+            z-index: 30;
+            cursor: pointer;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+        }
+
+        @media (max-width: 900px) {
+            .static-robot-frame { display: none !important; }
+        }
+        
+        @keyframes robotFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .robot-head {
+            width: 44px; height: 34px;
+            background: linear-gradient(145deg, #f0f0f0, #c8c8c8);
+            border: 2.5px solid #7f8c8d; border-radius: 10px;
+            position: relative;
+        }
+        .robot-antenna-wire { width: 4px; height: 8px; background: #7f8c8d; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); }
+        .robot-antenna-bulb { width: 8px; height: 8px; background: #ff3838; border-radius: 50%; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); animation: antennaGlow 1.5s infinite alternate; }
+        @keyframes antennaGlow { from { background: #ff3838; box-shadow: 0 0 2px #ff3838; } to { background: #ff7675; box-shadow: 0 0 10px #ff7675; } }
+        .robot-eye { width: 8px; height: 8px; background: #00d2d3; border-radius: 50%; position: absolute; top: 10px; box-shadow: 0 0 4px #00d2d3; animation: robotBlink 4s infinite; }
+        .robot-eye.left { left: 8px; } .robot-eye.right { right: 8px; }
+        @keyframes robotBlink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+        .robot-mouth { width: 14px; height: 3px; background: #555; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); border-radius: 2px; }
+        .robot-body { width: 50px; height: 36px; background: linear-gradient(145deg, #ffffff, #dcdde1); border: 2.5px solid #7f8c8d; border-radius: 6px; margin-top: 2px; }
+
+        .modal-overlay-frame {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(38, 50, 56, 0.75);
+            z-index: 300;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay-frame.active { opacity: 1; pointer-events: auto; }
+        #help-alert-overlay { z-index: 400; }
+        #error-fatal-overlay { z-index: 600; }
+        .help-box { border: 4px solid #ff9800 !important; }
+        .error-box { border: 4px solid #d32f2f !important; }
+
+        .report-box { background: white; border-radius: 24px; border: 4px solid #4caf50; width: 92%; max-width: 600px; padding: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); text-align: center; transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 310; }
+        .modal-overlay-frame.active .report-box { transform: scale(1); }
+        .report-badge { font-size: 42px; margin-bottom: 5px; }
+        .report-title { font-size: 26px; font-weight: 700; color: #2e7d32; margin: 0 0 12px 0; }
+        
+        .report-content-card {
+            background: #f1f8e9;
+            border-left: 5px solid #81c784;
+            padding: 16px 22px;
+            border-radius: 0 14px 14px 0;
+            text-align: left;
+            font-size: 16px;
+            line-height: 1.7;
+            color: #37474f;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .calendar-box { background: white; padding: 20px 40px; border-radius: 15px; border-bottom: 8px solid #d32f2f; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .calendar-title { font-size: 15px; color: #7f8c8d; text-transform: uppercase; font-weight: 700; }
+        .calendar-value { font-size: 42px; color: #c62828; font-weight: 700; margin: 4px 0; }
+
+        .summary-card { background: rgba(255, 255, 255, 0.98); padding: 25px 35px; border-radius: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.15); max-width: 620px; width: 95%; display: flex; flex-direction: column; align-items: center; border: 3px solid #81c784; }
+        .stars-row { display: flex; gap: 6px; margin: 8px 0; font-size: 32px; color: #ffca28; }
+        
+        .science-note-panel {
+            background: #fff9c4;
+            border: 2px dashed #fbc02d;
+            border-radius: 14px;
+            padding: 12px 20px;
+            width: 100%;
+            text-align: left;
+            margin: 12px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            font-weight: 700;
+            color: #f57f17;
+        }
+
+        .comparison-table { width: 100%; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin: 10px 0; font-size: 12px; }
+        .comparison-table table { width: 100%; border-collapse: collapse; }
+        .comparison-table th { background: #4caf50; color: white; padding: 10px; font-weight: 700; text-align: center; }
+        .comparison-table td { padding: 8px 10px; text-align: center; border-bottom: 1px solid #e0e0e0; font-weight: 600; }
+        .comparison-table .good { color: #2e7d32; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container" class="game">
+        
+        <!-- HUD -->
+        <div id="hud-panel" style="display: none;">
+            <div class="hud-left-group">
+                <div id="hud-timer" class="hud-item">⏱️ Süre: 03:00</div>
+            </div>
+            <div class="hud-right-group">
+                <div id="attempts-container" style="display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: bold; color: #37474f; text-shadow: 1px 1px 0px white;">
+                    <span style="font-size: 14px; color: #78909c;">Deneme:</span>
+                    <span id="dot-1" class="attempt-dot"></span>
+                    <span id="dot-2" class="attempt-dot"></span>
+                    <span id="dot-3" class="attempt-dot"></span>
+                </div>
+                <div id="hud-stars" class="hud-item hud-stars-container">Yıldızlar: ☆☆☆•</div>
+            </div>
+        </div>
+
+        <div id="screen-intro" class="screen active">
+            <div class="screen-content">
+                <h1 class="title">🌱 Bitki Laboratuvarı</h1>
+                
+                <div class="intro-instructions">
+                    <div class="static-robot-frame">
+                        <div class="robot-antenna-bulb"></div>
+                        <div class="robot-antenna-wire"></div>
+                        <div class="robot-head"><div class="robot-eye left"></div><div class="robot-eye right"></div><div class="robot-mouth"></div></div>
+                        <div class="robot-body"></div>
+                    </div>
+
+                    <strong>🔬 GENEL KURALLAR VE LABORATUVAR GÖREVİ:</strong><br>
+                    Hoş geldin araştırmacı! Bu simülasyonda amacın, bitkilerin büyümesini etkileyen çevre faktörlerini (Su, Sıcaklık, Işık ve Toprak) doğru analiz ederek bitkiler için en uygun gelişim ortamını bulmaktır.<br><br>
+                    
+                    <strong>⏱️ LABORATUVAR KURALLARI VE ZAMAN YÖNETİMİ:</strong><br>
+                    • Bir bilim insanı olarak laboratuvarda araştırmalarını tamamlamak için toplamda <strong>3 dakika (180 saniye)</strong> süren var!<br>
+                    • Süre ekranın sol üst köşesinden geriye doğru akacaktır, zamanı akıllıca kullanmalısın.<br>
+                    • Her doğru çözdüğün deney aşaması için sağ üst köşeden kalıcı bir başarı yıldızı kazanacaksın. Hedefimiz 4 yıldızı da toplamak!<br>
+                    • Her deneyde <strong>3 deneme hakkın</strong> var. 3 yanlış yaparsan Profesör Robot sana yardım edecek!<br><br>
+                    
+                    <strong>🌱 BİTKİ GÖZLEM VE GELİŞİM KILAVUZU:</strong><br>
+                    • <strong>Fasulye:</strong> Gelişimi hızlıdır. Nemli ve sıcak ortamları çok sever.<br>
+                    • <strong>Domates:</strong> Güneşli alanları ve mineral yönünden zengin toprağa ihtiyaç duyar.<br>
+                    • <strong>Ayçiçeği:</strong> Gün boyu bol ışık almalı ve aşırı sudan korunmalıdır.<br>
+                    • <strong>Bezelye:</strong> Serin iklim bitkisidir ancak gevşek toprak yapısı ister.<br><br>
+                    
+                    <strong>🎮 OYUN AKIŞI:</strong><br>
+                    Sol taraftaki sebze listesinden aktif olanı takip et! Kartın içindeki deney adını oku, doğru koşulu seç ve "KARARI ONAYLA" butonuna bas. Doğru cevapta kart sola kayarak küçülür, yeni kart gelir!
+                </div>
+
+                <button class="btn" id="btn-start-game">🚀 DENEYE BAŞLA</button>
+            </div>
+        </div>
+
+        <div id="screen-lab" class="screen">
+            <div id="experiment-zone">
+                <div id="plant-sidebar"></div>
+                <div id="carousel-container"></div>
+                <div class="static-robot-frame" id="lab-robot">
+                    <div class="robot-antenna-bulb"></div>
+                    <div class="robot-antenna-wire"></div>
+                    <div class="robot-head"><div class="robot-eye left"></div><div class="robot-eye right"></div><div class="robot-mouth"></div></div>
+                    <div class="robot-body"></div>
+                    <div class="robot-speech-bubble" id="robot-bubble">
+                        <span class="bubble-title">🤖 Profesör Robot</span>
+                        <span id="robot-bubble-text">Merhaba! Sana yardım etmeye hazırım.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-animation" class="screen" style="background: none;">
+            <div id="animation-overlay" style="width:100%; height:100%; display:flex; justify-content:center; align-items:center;">
+                <div class="calendar-box">
+                    <div class="calendar-title">Zaman İlerliyor</div>
+                    <div class="calendar-value" id="calendar-week">1. Gün</div>
+                    <div style="font-size: 13px; font-weight: 600; color: #555;">Bitkiler Gelişiyor...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="science-report-overlay" class="modal-overlay-frame">
+            <div class="report-box">
+                <div class="report-badge">🌱</div>
+                <div class="report-title" id="report-modal-title">Deney Keşif Raporu</div>
+                <div class="report-content-card" id="report-modal-text">Yükleniyor...</div>
+                <button class="btn btn-green" id="btn-modal-close" onclick="Game.closeReportModal()">ÖĞRENDİM, DEVAM ET! 🚀</button>
+            </div>
+        </div>
+
+        <div id="help-alert-overlay" class="modal-overlay-frame">
+            <div class="report-box help-box">
+                <div class="report-badge">🤖</div>
+                <div class="report-title" style="color: #ef6c00;">Profesörün Yardım Notu</div>
+                <div class="report-content-card" style="background: #fff3e0; border-left-color: #ff9800;">
+                    Küçük araştırmacı, bu deney adımında biraz zorlandığını fark ettim! 🔬<br><br>
+                    Unutma, her bitkinin istekleri benzersizdir. Giriş ekranındaki kılavuz notlarını veya bitkilerin isim etiketlerini dikkatle okuyup tekrar incelemelisin. Şimdi etkinliği baştan başlatıp yeniden keşfetmeye ne dersin?
+                </div>
+                <button class="btn btn-orange" onclick="Game.reset()">🔄 OYUNU BAŞTAN BAŞLAT</button>
+            </div>
+        </div>
+
+        <div id="error-fatal-overlay" class="modal-overlay-frame">
+            <div class="report-box error-box">
+                <div class="report-badge">⚠️</div>
+                <div class="report-title" style="color: #d32f2f;">Teknik Bir Sorun Oluştu</div>
+                <div class="report-content-card" style="background: #ffebee; border-left-color: #c62828; text-align: center;">
+                    Görsel dosyalar yüklenirken bir sorun tespit edildi.<br>
+                    <strong>Lütfen oyunu ve klasör yolunu kontrol edip yeniden yükleyin!</strong>
+                </div>
+                <button class="btn btn-orange" onclick="window.location.reload()">🔄 SAYFAYI YENİLE</button>
+            </div>
+        </div>
+
+        <div id="screen-final" class="screen">
+            <div class="screen-content">
+                <div class="summary-card">
+                    <h2 style="margin: 0 0 2px 0; color: #2e7d32; font-size: 24px;" id="final-main-title">Deneyler Tamamlandı!</h2>
+                    <div class="stars-row" id="final-stars">☆☆☆☆</div>
+                    <p id="final-feedback-text" style="text-align: center; font-weight: 700; margin: 5px 0; font-size: 14px; color: #37474f; line-height: 1.4;"></p>
+                    
+                    <div class="comparison-table" id="final-comparison-table" style="display:none">
+                        <table>
+                            <thead><tr><th>Bitki</th><th>Su</th><th>Sıcaklık</th><th>Işık</th><th>Toprak</th></tr></thead>
+                            <tbody id="comparison-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="science-note-panel">
+                        📝 <strong>BİLİM İNSANININ NOTU:</strong><br>
+                        🌱 Her bitki aynı miktarda su istemez (Marul bol su, fasulye orta su sever).<br>
+                        🌡️ Her bitki aynı sıcaklıkta iyi büyümek (Roka serin, domates sıcak hava sever).<br>
+                        ☀️ Bazı bitkiler daha fazla güneş ister (Ayçiçeği tam bir güneş bitkisidir).<br>
+                        🌍 Toprağın yapısı bitkinin gelişimini etkiler (Tınlı toprak kökleri gürleştirir).
+                    </div>
+
+                    <button class="btn btn-orange" id="btn-reset-game" style="margin-top: 5px;">🔄 ETKİNLİĞİ TEKRAR ET</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="controls-zone">
+            <button class="btn btn-orange" id="btn-action">KARARI ONAYLA</button>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                const tag = e.target.tagName.toLowerCase();
+                if (tag !== 'input' && tag !== 'textarea' && tag !== 'button') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }
+        }, true);
+
+        const CONFIG = { animationDuration: 300, observationDuration: 350, weekCount: 3, maxScore: 100, totalTimeLimit: 180 }; 
+        const ASSETS = { background: "assets/backgrounds/background_lab.png" };
+        
+        const PLANT_THUMBS = { 0: "assets/fasulye.png", 1: "assets/domates.png", 2: "assets/aycicegi.png", 3: "assets/bezelye.png" };
+        
+        const STATE = { 
+            screen: "intro", experiment: 0, score: 0, starsEarned: 0, 
+            selections: [-1, -1, -1, -1], isSimulated: false, timeLeft: 180, timerInterval: null, 
+            correctInRound: 0, savedCorrectPots: [0, 0, 0, 0], failedAttempts: 0, timerPaused: false,
+            eliminatedButtons: [[], [], [], []], lastPotsImages: ["", "", "", ""],
+            experimentOrder: [0, 1, 2, 3],
+            plantOrders: [[0,1,2,3],[0,1,2,3],[0,1,2,3],[0,1,2,3]],
+            currentExperimentPos: 0,
+            currentPlantPos: 0,
+            activePlantGlobalIdx: 0,
+            currentSelection: -1,
+            isProcessing: false
+        };
+        
+        const PLANT_SPECIES = ["Fasulye", "Domates", "Ayçiçeği", "Bezelye"];
+        const DEFAULT_PLANT_IMAGES = ["fasulye_saglikli.png", "domates_saglikli.png", "aycicegi_normal.png", "bezelye_saglikli.png"];
+
+        const PLANT_PROFILES={
+            Fasulye:{su:"Orta su ister",sicaklik:"Ilık / Sıcak",isik:"Güneşli",toprak:"Tınlı"},
+            Domates:{su:"Orta / Bol su",sicaklik:"Sıcak",isik:"Güneşli",toprak:"Tınlı"},
+            Ayçiçeği:{su:"Az / Orta su",sicaklik:"Sıcak",isik:"Güneşli",toprak:"Tınlı"}, 
+            Bezelye:{su:"Orta su ister",sicaklik:"Serin / Ilık",isik:"Yarı gölge / Güneşli",toprak:"Tınlı veya Kumlu"}
+        };
+
+        const DB = {
+            levels: [
+                { 
+                    id: 1, title: "Su Miktarı Deneyi", 
+                    options: ["Su istemez", "Az su ister", "Orta su ister", "Bol su ister"],
+                    correctMatrix: [
+                        [2],    
+                        [2, 3], 
+                        [1, 2], 
+                        [2]     
+                    ],
+                    plantSpecificImages: [
+                        ["fasulye_kuru.png", "fasulye_ciliz.png", "fasulye_saglikli.png", "fasulye_curuk.png"],     
+                        ["domates_donmus.png", "domates_ciliz.png", "domates_saglikli.png", "domates_saglikli.png"], 
+                        ["aycicegi_sararmis.png", "aycicegi_normal.png", "aycicegi_normal.png", "aycicegi_sararmis.png"], 
+                        ["bezelye_havasiz.png", "bezelye_ciliz.png", "bezelye_saglikli.png", "bezelye_havasiz.png"] 
+                    ],
+                    outcomes: ["Kurumuş", "Cılız", "Sağlıklı", "Kökleri Zarar Görmüş"],
+                    scienceReport: "🔬 <strong>Su İhtiyaç Raporu:</strong><br><br>" +
+                                   "• <strong>Fasulye:</strong> İyi büyümek için tam kararında Orta su ister.<br>" +
+                                   "• <strong>Domates:</strong> Hem orta hem gelişimde bol suyu tolere edebilir.<br>" +
+                                   "• <strong>Ayçiçeği:</strong> Hassas kök yapısı nedeniyle az veya orta su onun için idealidir.<br>" +
+                                   "• <strong>Bezelye:</strong> Nemli toprakları sever ama çamurda havasız kalır."
+                },
+                { 
+                    id: 2, title: "Sıcaklık Deneyi", 
+                    options: ["Soğuk", "Serin", "Ilık", "Sıcak"],
+                    correctMatrix: [
+                        [2, 3], 
+                        [3],    
+                        [3],    
+                        [1, 2]  
+                    ],
+                    plantSpecificImages: [
+                        ["fasulye_kuru.png", "fasulye_ciliz.png", "fasulye_saglikli.png", "fasulye_saglikli.png"],
+                        ["domates_donmus.png", "domates_ciliz.png", "domates_ciliz.png", "domates_saglikli.png"],
+                        ["aycicegi_sararmis.png", "aycicegi_ciliz.png", "aycicegi_ciliz.png", "aycicegi_saglikli.png"],
+                        ["bezelye_ciliz.png", "bezelye_saglikli.png", "bezelye_saglikli.png", "bezelye_havasiz.png"]
+                    ],
+                    outcomes: ["Donmuş", "Cılız", "Solmuş", "Sağlıklı"],
+                    scienceReport: "🔬 <strong>Sıcaklık Raporu:</strong><br><br>" +
+                                   "• <strong>Fasulye:</strong> Ilık ve sıcak havalarda gelişimini hızla tamamlar.<br>" +
+                                   "• <strong>Domates & Ayçiçeği:</strong> Yaz güneşini ve sıcağı çok severler.<br>" +
+                                   "• <strong>Bezelye:</strong> Serin ve ılık iklimlerin bitkisidir, aşırı sıcakta cılızlaşır."
+                },
+                { 
+                    id: 3, title: "Işık Deneyi", 
+                    options: ["Karanlık", "Az ışık", "Yarı gölge", "Güneşli"],
+                    correctMatrix: [ [3], [3], [3], [2, 3] ],
+                    plantSpecificImages: [
+                        ["fasulye_kuru.png", "fasulye_ciliz.png", "fasulye_ciliz.png", "fasulye_saglikli.png"],
+                        ["domates_ciliz.png", "domates_ciliz.png", "domates_ciliz.png", "domates_saglikli.png"],
+                        // TALEP: Ayçiçeği için Az ışık (1) ve Yarı gölge (2) görselleri karşılıklı olarak değiştirildi.
+                        ["aycicegi_ciliz.png", "aycicegi_ciliz.png", "aycicegi_ciliz.png", "aycicegi_saglikli.png"],
+                        ["bezelye_ciliz.png", "bezelye_tasli.png", "bezelye_saglikli.png", "bezelye_saglikli.png"]
+                    ],
+                    outcomes: ["Sararmış", "Cılız", "Normal", "Sağlıklı"],
+                    scienceReport: "🔬 <strong>Güneş ve Işık Raporu:</strong><br><br>" +
+                                   "• Ayçiçeği, Fasulye ve Domates gür fotosentez için tam güneş arar.<br>" +
+                                   "• Bezelye ise güneşli alanları sevse de yarı gölgede de verimli büyür."
+                },
+                { 
+                    id: 4, title: "Toprak Türü Deneyi", 
+                    options: ["Sert taşlı", "Tınlı", "Kumlu", "Çok ıslak çamur"],
+                    correctMatrix: [
+                        [1],    
+                        [1,2],    
+                        [1],    
+                        [1,2]  
+                    ],
+                    plantSpecificImages: [
+                        ["fasulye_kuru.png", "fasulye_saglikli.png", "fasulye_ciliz.png", "fasulye_curuk.png"],
+                        ["domates_solmus.png", "domates_saglikli.png", "domates_saglikli.png", "domates_solmus.png"],
+                        ["aycicegi_ciliz.png", "aycicegi_saglikli.png", "aycicegi_ciliz.png", "aycicegi_sararmis.png"],
+                        ["bezelye_ciliz.png", "bezelye_saglikli.png", "bezelye_saglikli.png", "bezelye_havasiz.png"]
+                    ],
+                    outcomes: ["Gelişememiş", "Sağlıklı", "Cılız", "Havasız Kalmış"],
+                    scienceReport: "🔬 <strong>Toprak Türü Raporu:</strong><br><br>" +
+                                   "• Bitkilerin büyük kısmı mineraller yönünden zengin Tınlı toprağı sever.<br>" +
+                                   "• Bezelye kökleri ise gevşek yapılı kumlu-organik topraklarda da çok rahat yayılır!"
+                }
+            ]
+        };
+
+        const RobotHelper = {
+            showHint: function(text, duration = 4000) {
+                const bubble = document.getElementById('robot-bubble');
+                const textEl = document.getElementById('robot-bubble-text');
+                if (!bubble || !textEl) return;
+                textEl.innerText = text;
+                bubble.classList.add('visible');
+                if (this._hideTimer) clearTimeout(this._hideTimer);
+                this._hideTimer = setTimeout(() => { bubble.classList.remove('visible'); }, duration);
+            },
+            hideHint: function() {
+                const bubble = document.getElementById('robot-bubble');
+                if (bubble) bubble.classList.remove('visible');
+                if (this._hideTimer) clearTimeout(this._hideTimer);
+            },
+            getHintForWrongAnswer: function(expId, plantName) {
+                return "Hmm, her bitkinin ihtiyacı farklıdır. İpuçlarını kontrol etmeyi unutma! 🤔";
+            }
+        };
+
+        const SoundFX = {
+            ctx: null,
+            init: function() {
+                if (!this.ctx) { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+                if (this.ctx.state === 'suspended') { this.ctx.resume(); }
+            },
+            playTone: function(freq, type, duration, volume) {
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(volume || 0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            correct: function() {
+                [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                    setTimeout(() => this.playTone(freq, 'sine', 0.3, 0.12), i * 80);
+                });
+            },
+            wrong: function() {
+                this.playTone(180, 'sawtooth', 0.4, 0.08);
+                setTimeout(() => this.playTone(120, 'sawtooth', 0.3, 0.06), 150);
+            },
+            click: function() { this.playTone(800, 'sine', 0.08, 0.08); },
+            hover: function() { this.playTone(600, 'sine', 0.05, 0.04); },
+            win: function() {
+                const notes = [523, 659, 784, 1047, 784, 1047];
+                notes.forEach((freq, i) => { setTimeout(() => this.playTone(freq, 'triangle', 0.4, 0.1), i * 120); });
+            },
+            star: function() {
+                this.playTone(880, 'sine', 0.15, 0.1);
+                setTimeout(() => this.playTone(1100, 'sine', 0.2, 0.08), 100);
+            }
+        };
+
+        const Effects = {
+            createConfeti: function(xPos, yPos, particleCount = 20) {
+                const colors = ["#ff6b6b", "#4ecdc4", "#ffbe0b", "#9b5de5", "#00bbf9", "#00f5d4"];
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement("div");
+                    particle.className = "confetti-particle";
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.left = xPos + "px";
+                    particle.style.top = yPos + "px";
+                    const duration = 1.0 + Math.random() * 1.0;
+                    particle.style.setProperty("--fall-duration", duration + "s");
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = 3.5 + Math.random() * 5;
+                    document.getElementById("game-container").appendChild(particle);
+                    
+                    let curX = xPos;
+                    let curY = yPos;
+                    let time = 0;
+                    
+                    const interval = setInterval(() => {
+                        time += 0.02;
+                        curX += Math.cos(angle) * velocity * 0.6;
+                        curY += (velocity * 0.4) + (time * 2.2); 
+                        particle.style.left = curX + "px";
+                        particle.style.top = curY + "px";
+                        if (time >= duration) {
+                            clearInterval(interval);
+                            particle.remove();
+                        }
+                    }, 20);
+                }
+            },
+            triggerGlobalCelebration: function() {
+                for (let i = 0; i < 12; i++) {
+                    setTimeout(() => {
+                        const x = 50 + Math.random() * 924;
+                        const y = 30 + Math.random() * 180; 
+                        Effects.createConfeti(x, y, 35);
+                    }, i * 150);
+                }
+            }
+        };
+
+        const ScormAdapter = {
+            api: null,
+            findAPI: function(win) { let a=0; while(win.API==null&&win.parent!=null&&win.parent!=win){a++; if(a>10)return null; win=win.parent} return win.API },
+            init: function() { this.api=this.findAPI(window); if(!this.api&&window.opener)this.api=this.findAPI(window.opener); if(this.api){this.api.LMSInitialize(""); this.api.LMSSetValue("cmi.core.lesson_status","incomplete"); this.api.LMSCommit("")} },
+            setValue: function(e,v){ if(this.api){this.api.LMSSetValue(e,v); this.api.LMSCommit("")} },
+            sendScore: function(s){ if(this.api){this.api.LMSSetValue("cmi.core.score.raw",s.toString()); this.api.LMSSetValue("cmi.core.score.min","0"); this.api.LMSSetValue("cmi.core.score.max","100"); this.api.LMSSetValue("cmi.core.lesson_status",s>=75?"passed" : "failed"); this.api.LMSCommit("")} }
+        };
+
+        const DOM = { 
+            game: null, btnStart: null, btnAction: null, btnReset: null, 
+            reportModal: null, reportModalText: null, reportModalTitle: null, 
+            hudPanel: null, hudLevel: null, hudTimer: null, hudStars: null, 
+            plantSidebar: null, carouselContainer: null, calendarWeek: null, 
+            finalStars: null, finalFeedbackText: null, finalMainTitle: null, 
+            finalCompTable: null, compTbody: null, helpModal: null, 
+            controlsZone: null, screens: {} 
+        };
+
+        function cacheDOM() {
+            DOM.game = document.getElementById("game-container");
+            DOM.btnStart = document.getElementById("btn-start-game");
+            DOM.btnAction = document.getElementById("btn-action");
+            DOM.btnReset = document.getElementById("btn-reset-game");
+            DOM.reportModal = document.getElementById("science-report-overlay");
+            DOM.reportModalText = document.getElementById("report-modal-text");
+            DOM.reportModalTitle = document.getElementById("report-modal-title");
+            DOM.hudPanel = document.getElementById("hud-panel");
+            DOM.hudLevel = document.getElementById("hud-level");
+            DOM.hudTimer = document.getElementById("hud-timer");
+            DOM.hudStars = document.getElementById("hud-stars");
+            DOM.plantSidebar = document.getElementById("plant-sidebar");
+            DOM.carouselContainer = document.getElementById("carousel-container");
+            DOM.calendarWeek = document.getElementById("calendar-week");
+            DOM.finalStars = document.getElementById("final-stars");
+            DOM.finalFeedbackText = document.getElementById("final-feedback-text");
+            DOM.finalMainTitle = document.getElementById("final-main-title");
+            DOM.finalCompTable = document.getElementById("final-comparison-table");
+            DOM.compTbody = document.getElementById("comparison-tbody");
+            DOM.helpModal = document.getElementById("help-alert-overlay");
+            DOM.controlsZone = document.getElementById("controls-zone");
+            
+            DOM.screens = {
+                intro: document.getElementById("screen-intro"),
+                lab: document.getElementById("screen-lab"),
+                animation: document.getElementById("screen-animation"),
+                final: document.getElementById("screen-final")
+            };
+        }
+
+        const Game = {
+            init: function() { 
+                cacheDOM(); 
+                this.setupAssets(); 
+                this.bindEvents(); 
+                ScormAdapter.init(); 
+            },
+            
+            shuffleOrders: function() {
+                const shuffle = arr => {
+                    const a = [...arr];
+                    for (let i = a.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [a[i], a[j]] = [a[j], a[i]];
+                    }
+                    return a;
+                };
+                STATE.experimentOrder = shuffle([0, 1, 2, 3]);
+                STATE.plantOrders = STATE.experimentOrder.map(() => shuffle([0, 1, 2, 3]));
+                STATE.currentExperimentPos = 0;
+                STATE.currentPlantPos = 0;
+                STATE.correctInRound = 0;
+                STATE.savedCorrectPots = [0,0,0,0];
+                STATE.failedAttempts = 0;
+                STATE.starsEarned = 0;
+                STATE.score = 0;
+                STATE.selections = [-1,-1,-1,-1];
+                STATE.eliminatedButtons = [[],[],[],[]];
+                STATE.lastPotsImages = ["","","",""];
+                STATE.currentSelection = -1;
+                STATE.isProcessing = false;
+                STATE.isSimulated = false;
+                STATE.timerPaused = false;
+            },
+
+            setupAssets: function() {
+                DOM.screens.intro.style.backgroundImage = `url('${ASSETS.background}')`;
+                DOM.screens.lab.style.backgroundImage = `url('${ASSETS.background}')`;
+                DOM.screens.final.style.backgroundImage = `url('${ASSETS.background}')`;
+                
+                let testImg = new Image();
+                testImg.src = ASSETS.background;
+                testImg.onerror = () => { document.getElementById("error-fatal-overlay").classList.add("active"); }
+            },
+            
+            bindEvents: function() {
+                DOM.btnStart.addEventListener("click", () => {
+                    SoundFX.init();
+                    this.shuffleOrders();
+                    DOM.hudPanel.style.display = "flex";
+                    this.showScreen("lab");
+                    DOM.controlsZone.style.setProperty("display", "block", "important");
+                    this.startTimer();
+                    this.loadExperiment();
+                });
+                DOM.btnAction.addEventListener("click", () => this.processAction());
+                DOM.btnReset.addEventListener("click", () => this.reset());
+
+                const labRobot = document.getElementById('lab-robot');
+                if (labRobot) {
+                    labRobot.addEventListener('click', () => {
+                        const bubble = document.getElementById('robot-bubble');
+                        if (bubble && bubble.classList.contains('visible')) {
+                            RobotHelper.hideHint();
+                        } else {
+                            const expId = DB.levels[STATE.experiment].id;
+                            const plantSeq = STATE.plantOrders[STATE.currentExperimentPos];
+                            const globalIdx = plantSeq[STATE.currentPlantPos];
+                            const plantName = PLANT_SPECIES[globalIdx];
+                            const hint = RobotHelper.getHintForWrongAnswer(expId, plantName);
+                            RobotHelper.showHint(hint, 5000);
+                        }
+                    });
+                }
+            },
+            
+            showScreen: function(n) {
+                Object.keys(DOM.screens).forEach(k => { 
+                    if (DOM.screens[k]) DOM.screens[k].classList.remove("active") 
+                });
+                if (n === "animation") DOM.screens.lab.classList.add("active");
+                if (DOM.screens[n]) DOM.screens[n].classList.add("active");
+                STATE.screen = n;
+            },
+            
+            startTimer: function() {
+                STATE.timeLeft = CONFIG.totalTimeLimit; 
+                this.updateTimerUI();
+                if (STATE.timerInterval) clearInterval(STATE.timerInterval);
+                STATE.timerInterval = setInterval(() => {
+                    if (STATE.screen !== "intro" && STATE.screen !== "final" && STATE.screen !== "animation" && !STATE.timerPaused) {
+                        STATE.timeLeft--; 
+                        this.updateTimerUI();
+                        if (STATE.timeLeft <= 0) { 
+                            clearInterval(STATE.timerInterval); 
+                            this.showFinal(true); 
+                        }
+                    }
+                }, 1000);
+            },
+            
+            updateTimerUI: function() {
+                let m = Math.floor(STATE.timeLeft / 60); 
+                let s = STATE.timeLeft % 60;
+                const timeStr = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                DOM.hudTimer.innerText = `⏱️ Süre: ${timeStr}`;
+
+                if (STATE.timeLeft <= 30 && STATE.timeLeft > 0) {
+                    DOM.hudTimer.style.color = '#e53935';
+                    DOM.hudTimer.style.animation = 'timerPulse 0.8s ease-in-out infinite';
+                } else {
+                    DOM.hudTimer.style.color = '#2e7d32';
+                    DOM.hudTimer.style.animation = 'none';
+                }
+            },
+            
+            updateStarsUI: function() {
+                let s = ""; 
+                for (let i = 0; i < 4; i++) s += (i < STATE.starsEarned) ? "⭐" : "☆";
+                DOM.hudStars.innerText = `Yıldızlar: ${s}`;
+            },
+
+            updateAttemptsUI: function() {
+                let currentAttemptIndex = STATE.failedAttempts + 1; 
+                for(let i = 1; i <= 3; i++) {
+                    let dot = document.getElementById(`dot-${i}`);
+                    if(dot) {
+                        if (i < currentAttemptIndex) dot.className = "attempt-dot used";
+                        else if (i === currentAttemptIndex) dot.className = "attempt-dot current";
+                        else dot.className = "attempt-dot clean";
+                    }
+                }
+            },
+
+            loadExperiment: function() {
+                RobotHelper.hideHint();
+                STATE.isSimulated = false;
+                STATE.correctInRound = 0;
+                STATE.savedCorrectPots = [0,0,0,0];
+                STATE.selections = [-1,-1,-1,-1];
+                STATE.currentPlantPos = 0;
+                STATE.failedAttempts = 0;
+                STATE.eliminatedButtons = [[],[],[],[]];
+                STATE.lastPotsImages = ["","","",""];
+                STATE.currentSelection = -1;
+                STATE.isProcessing = false;
+                
+                const expIdx = STATE.experimentOrder[STATE.currentExperimentPos];
+                STATE.experiment = expIdx;
+                
+                this.updateStarsUI();
+                this.updateAttemptsUI();
+                
+                DOM.btnAction.innerText = "KARARI ONAYLA";
+                DOM.btnAction.className = "btn btn-orange";
+                DOM.btnAction.disabled = true;
+                
+                this.renderSidebar();
+                this.renderCarousel();
+            },
+
+            renderSidebar: function() {
+                if (!DOM.plantSidebar) return;
+                DOM.plantSidebar.innerHTML = "";
+                
+                const plantSeq = STATE.plantOrders[STATE.currentExperimentPos];
+                
+                plantSeq.forEach((globalIdx, pos) => {
+                    const thumb = document.createElement("div");
+                    thumb.className = "sidebar-thumb";
+                    thumb.id = `sidebar-thumb-${globalIdx}`;
+                    thumb.style.backgroundImage = `url('${PLANT_THUMBS[globalIdx]}')`;
+                    thumb.setAttribute("data-name", PLANT_SPECIES[globalIdx]);
+                    
+                    if (STATE.savedCorrectPots[globalIdx] === 1) {
+                        thumb.classList.add("completed");
+                    } else if (pos === STATE.currentPlantPos) {
+                        thumb.classList.add("active");
+                    } else {
+                        thumb.classList.add("inactive");
+                    }
+                    
+                    DOM.plantSidebar.appendChild(thumb);
+                });
+            },
+
+            renderCarousel: function() {
+                if (!DOM.carouselContainer) return;
+                DOM.carouselContainer.innerHTML = "";
+                
+                const expIdx = STATE.experiment;
+                const levelData = DB.levels[expIdx];
+                const plantSeq = STATE.plantOrders[STATE.currentExperimentPos];
+                
+                plantSeq.forEach((globalIdx, pos) => {
+                    const card = document.createElement("div");
+                    card.className = "carousel-card";
+                    card.id = `carousel-card-${globalIdx}`;
+                    
+                    if (pos === STATE.currentPlantPos) {
+                        card.classList.add("active");
+                    } else if (pos > STATE.currentPlantPos) {
+                        const diff = pos - STATE.currentPlantPos;
+                        card.classList.add(`pos-${diff}`);
+                    } else {
+                        card.style.opacity = "0";
+                        card.style.pointerEvents = "none";
+                    }
+                    
+                    const isEliminated = (idx) => STATE.eliminatedButtons[globalIdx].includes(idx);
+                    
+                    let optionsHTML = `<div class="pill-options-horizontal">`;
+                    levelData.options.forEach((opt, idx) => {
+                        const elim = isEliminated(idx);
+                        const cls = elim ? "pill-opt-btn eliminated" : "pill-opt-btn";
+                        const dis = elim ? "disabled" : "";
+                        optionsHTML += `<button class="${cls}" id="opt-btn-${globalIdx}-${idx}" ${dis} onclick="Game.selectOption(${idx})">${opt}</button>`;
+                    });
+                    optionsHTML += `</div>`;
+                    
+                    let currentImage = DEFAULT_PLANT_IMAGES[globalIdx];
+                    if (STATE.lastPotsImages[globalIdx] !== "") {
+                        currentImage = STATE.lastPotsImages[globalIdx];
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="card-experiment-title">${levelData.title}</div>
+                        <div class="card-main-content">
+                            <div class="card-plant-visual">
+                                <div class="plant-viewport">
+                                    <div class="plant-sprite img-asset-layer" id="plant-img-${globalIdx}" style="background-image: url('assets/sprites/${currentImage}');"></div>
+                                </div>
+                                <div class="plant-name-label">${PLANT_SPECIES[globalIdx]}</div>
+                            </div>
+                            <div class="card-options-area">
+                                <div class="selector-label" id="label-pot-${globalIdx}">Durum Seçilmedi</div>
+                                ${optionsHTML}
+                            </div>
+                        </div>
+                    `;
+                    
+                    DOM.carouselContainer.appendChild(card);
+                });
+                
+                setTimeout(() => {
+                    const activeGlobalIdx = plantSeq[STATE.currentPlantPos];
+                    if (activeGlobalIdx !== undefined) {
+                        const levelData = DB.levels[STATE.experiment];
+                        levelData.options.forEach((_, idx) => {
+                            const btn = document.getElementById(`opt-btn-${activeGlobalIdx}-${idx}`);
+                            if (btn && !btn.classList.contains('eliminated')) {
+                                setTimeout(() => btn.classList.add('revealed'), idx * 100);
+                            }
+                        });
+                    }
+                }, 150);
+            },
+
+            showFeedbackToast: function(isCorrect) {
+                const toast = document.createElement("div");
+                toast.className = `feedback-toast ${isCorrect ? 'correct' : 'wrong'}`;
+                toast.innerText = isCorrect ? "🎉 Doğru Cevap!" : "❌ Tekrar Dene!";
+                DOM.game.appendChild(toast);
+                
+                setTimeout(() => { toast.remove(); }, 1200);
+            },
+
+            selectOption: function(valueIdx) {
+                if (STATE.isProcessing || STATE.isSimulated) return;
+                
+                const globalIdx = STATE.plantOrders[STATE.currentExperimentPos][STATE.currentPlantPos];
+                const levelData = DB.levels[STATE.experiment];
+                
+                SoundFX.click();
+
+                STATE.currentSelection = valueIdx;
+                STATE.selections[globalIdx] = valueIdx;
+                
+                levelData.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`opt-btn-${globalIdx}-${idx}`);
+                    if (btn) btn.classList.remove('selected');
+                });
+                
+                const btn = document.getElementById(`opt-btn-${globalIdx}-${valueIdx}`);
+                if (btn) btn.classList.add('selected');
+                
+                const label = document.getElementById('label-pot-' + globalIdx);
+                label.innerText = levelData.options[valueIdx];
+                label.style.color = "#ff9800";
+                
+                let tempImage = levelData.plantSpecificImages[globalIdx][valueIdx];
+                
+                if (STATE.experiment === 0 && globalIdx === 2 && valueIdx === 2) {
+                    tempImage = "aycicegi_saglikli.png";
+                }
+                
+                document.getElementById('plant-img-' + globalIdx).style.backgroundImage = `url('assets/sprites/${tempImage}')`;
+                STATE.lastPotsImages[globalIdx] = tempImage;
+                
+                DOM.btnAction.disabled = false;
+                DOM.btnAction.className = "btn btn-green";
+            },
+
+            processAction: function() {
+                if (STATE.isProcessing) return;
+                
+                if (!STATE.isSimulated) {
+                    if (STATE.currentSelection === -1) return;
+                    STATE.isProcessing = true;
+                    this.evaluateSinglePlant();
+                } else {
+                    if (STATE.correctInRound === 4) {
+                        if (STATE.currentExperimentPos < 3) {
+                            STATE.currentExperimentPos++;
+                            this.loadExperiment();
+                        } else {
+                            this.showFinal();
+                        }
+                    }
+                }
+            },
+
+            evaluateSinglePlant: function() {
+                const globalIdx = STATE.plantOrders[STATE.currentExperimentPos][STATE.currentPlantPos];
+                const levelData = DB.levels[STATE.experiment];
+                const chosenIdx = STATE.currentSelection;
+                
+                const allowedCorrectIndices = levelData.correctMatrix[globalIdx];
+                const card = document.getElementById('carousel-card-' + globalIdx);
+                
+                levelData.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`opt-btn-${globalIdx}-${idx}`);
+                    if (btn) btn.disabled = true;
+                });
+
+                if (allowedCorrectIndices.includes(chosenIdx)) {
+                    STATE.savedCorrectPots[globalIdx] = 1;
+                    STATE.correctInRound++;
+                    
+                    const label = document.getElementById('label-pot-' + globalIdx);
+                    label.innerText = levelData.outcomes[chosenIdx];
+                    label.style.color = "#2e7d32";
+                    
+                    this.showFeedbackToast(true);
+                    SoundFX.correct();
+
+                    const rect = card.getBoundingClientRect();
+                    const containerRect = DOM.game.getBoundingClientRect();
+                    const x = rect.left - containerRect.left + rect.width / 2;
+                    const y = rect.top - containerRect.top;
+                    Effects.createConfeti(x, y, 30);
+
+                    const plantSprite = document.getElementById('plant-img-' + globalIdx);
+                    if (plantSprite) {
+                        plantSprite.classList.add('dancing');
+                        setTimeout(() => plantSprite.classList.remove('dancing'), 800);
+                    }
+                    
+                    const sidebarThumb = document.getElementById('sidebar-thumb-' + globalIdx);
+                    if (sidebarThumb) {
+                        sidebarThumb.classList.remove("active", "inactive");
+                        sidebarThumb.classList.add("completed");
+                    }
+                    
+                    card.classList.add("exit-left");
+                    
+                    setTimeout(() => {
+                        STATE.isProcessing = false;
+                        STATE.currentSelection = -1;
+                        const exitedCard = document.getElementById('carousel-card-' + globalIdx);
+                        if (exitedCard) exitedCard.style.display = 'none';
+                        
+                        if (STATE.correctInRound === 4) {
+                            STATE.score += 25;
+                            STATE.starsEarned++;
+                            this.updateStarsUI();
+                            SoundFX.star();
+                            Effects.triggerGlobalCelebration();
+                            this.openReportModal(levelData.title, levelData.scienceReport);
+                            STATE.isSimulated = true;
+                        } else {
+                            STATE.currentPlantPos++;
+                            const plantSeq = STATE.plantOrders[STATE.currentExperimentPos];
+                            
+                            plantSeq.forEach((gIdx, pos) => {
+                                const c = document.getElementById('carousel-card-' + gIdx);
+                                if (c) {
+                                    if (pos === STATE.currentPlantPos) {
+                                        c.className = "carousel-card active";
+                                        c.style.opacity = "1";
+                                        c.style.pointerEvents = "auto";
+                                    } else if (pos > STATE.currentPlantPos) {
+                                        const diff = pos - STATE.currentPlantPos;
+                                        c.className = `carousel-card pos-${diff}`;
+                                    }
+                                }
+                            });
+
+                            const newGlobalIdx = plantSeq[STATE.currentPlantPos];
+                            const newThumb = document.getElementById('sidebar-thumb-' + newGlobalIdx);
+                            if (newThumb) {
+                                newThumb.classList.remove("inactive");
+                                newThumb.classList.add("active");
+                            }
+                            
+                            DOM.btnAction.disabled = true;
+                            DOM.btnAction.className = "btn btn-orange";
+                            
+                            setTimeout(() => {
+                                levelData.options.forEach((_, idx) => {
+                                    const btn = document.getElementById(`opt-btn-${newGlobalIdx}-${idx}`);
+                                    if (btn && !btn.classList.contains('eliminated')) {
+                                        setTimeout(() => btn.classList.add('revealed'), idx * 100);
+                                    }
+                                });
+                            }, 200);
+                        }
+                    }, 600);
+                    
+                } else {
+                    STATE.savedCorrectPots[globalIdx] = 0;
+                    
+                    if (!STATE.eliminatedButtons[globalIdx].includes(chosenIdx)) {
+                        STATE.eliminatedButtons[globalIdx].push(chosenIdx);
+                    }
+                    
+                    const label = document.getElementById('label-pot-' + globalIdx);
+                    label.innerText = levelData.outcomes[chosenIdx];
+                    label.style.color = "#e53935";
+                    
+                    this.showFeedbackToast(false);
+                    SoundFX.wrong();
+
+                    card.style.animation = "shake 0.5s ease";
+                    
+                    STATE.failedAttempts++;
+                    this.updateAttemptsUI();
+                    
+                    setTimeout(() => {
+                        card.style.animation = "";
+                        STATE.isProcessing = false;
+                        STATE.currentSelection = -1;
+                        
+                        if (STATE.failedAttempts >= 3) {
+                            DOM.helpModal.classList.add("active");
+                            STATE.timerPaused = true;
+                        } else {
+                            DOM.btnAction.disabled = true;
+                            DOM.btnAction.className = "btn btn-orange";
+                            
+                            levelData.options.forEach((_, idx) => {
+                                const btn = document.getElementById(`opt-btn-${globalIdx}-${idx}`);
+                                if (btn) {
+                                    if (STATE.eliminatedButtons[globalIdx].includes(idx)) {
+                                        btn.classList.add('eliminated');
+                                        btn.disabled = true;
+                                    } else {
+                                        btn.disabled = false;
+                                        btn.classList.remove('revealed');
+                                        setTimeout(() => btn.classList.add('revealed'), idx * 80);
+                                    }
+                                }
+                            });
+                        }
+                    }, 600);
+                }
+            },
+
+            openReportModal: function(title, text) { 
+                STATE.timerPaused = true; 
+                DOM.reportModalTitle.innerHTML = `🔬 ${title} Keşif Raporu`;
+                DOM.reportModalText.innerHTML = text; 
+                
+                const modalBtn = document.getElementById("btn-modal-close");
+                modalBtn.innerText = "ÖĞRENDİM, DEVAM ET! 🚀";
+                modalBtn.className = "btn btn-green";
+                DOM.reportModal.classList.add("active"); 
+            },
+
+            closeReportModal: function() { 
+                STATE.timerPaused = false; 
+                DOM.reportModal.classList.remove("active"); 
+                this.processAction();
+            },
+
+            showFinal: function(isTimeOut = false) {
+                if (STATE.timerInterval) clearInterval(STATE.timerInterval); 
+                DOM.hudPanel.style.display = "none"; 
+                DOM.reportModal.classList.remove("active"); 
+                DOM.helpModal.classList.remove("active"); 
+                this.showScreen("final"); 
+                DOM.btnAction.style.display = "none";
+                DOM.controlsZone.style.setProperty("display", "none", "important");
+                
+                let finalStarsStr = ""; 
+                for (let i = 0; i < 4; i++) finalStarsStr += (i < STATE.starsEarned) ? "⭐" : "☆"; 
+                DOM.finalStars.innerText = finalStarsStr;
+                
+                if (isTimeOut) { 
+                    DOM.finalMainTitle.innerText = "Süre Bitti! ⏱️"; 
+                    DOM.finalFeedbackText.innerText = `Verilen 3 dakikalık süre doldu! Kazandığın toplam yıldız sayısı: ${finalStarsStr}` 
+                } else { 
+                    DOM.finalMainTitle.innerText = "Deneyler Tamamlandı! 🎉"; 
+                    DOM.finalFeedbackText.innerText = `Tebrikler Küçük Bilim İnsanı! Laboratuvardaki tüm aşamaları başarıyla tamamlayarak 4 üzerinden toplamda ${finalStarsStr} kazandın.`; 
+                    SoundFX.win();
+                    Effects.triggerGlobalCelebration(); 
+                }
+                
+                DOM.finalCompTable.style.display = "block";
+                let tableHTML = "";
+                PLANT_SPECIES.forEach((sp) => {
+                    const prof = PLANT_PROFILES[sp];
+                    tableHTML += `<tr><td><strong>${sp}</strong></td><td class="good">${prof.su}</td><td class="good">${prof.sicaklik}</td><td class="good">${prof.isik}</td><td class="good">${prof.toprak}</td></tr>`;
+                });
+                DOM.compTbody.innerHTML = tableHTML;
+                ScormAdapter.sendScore(STATE.starsEarned * 25);
+            },
+
+            reset: function() {
+                this.shuffleOrders();
+                if (STATE.timerInterval) clearInterval(STATE.timerInterval);
+                DOM.reportModal.classList.remove("active"); 
+                DOM.helpModal.classList.remove("active"); 
+                DOM.hudPanel.style.display = "flex"; 
+                DOM.finalCompTable.style.display = "none";
+                DOM.btnAction.style.display = "inline-flex";
+                DOM.controlsZone.style.setProperty("display", "block", "important");
+                this.showScreen("lab");
+                this.startTimer();
+                this.loadExperiment();
+            }
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() { Game.init(); });
+        } else {
+            Game.init();
+        }
+    </script>
+</body>
+</html>
